@@ -1,0 +1,86 @@
+# MediAI — Docker Compose
+# Usage:
+#   docker compose up          → start all services
+#   docker compose up -d       → start in background
+#   docker compose down        → stop all services
+#   docker compose logs -f     → follow logs
+
+version: '3.9'
+
+services:
+
+  # ── MongoDB ────────────────────────────────────────────────
+  mongo:
+    image: mongo:7.0
+    container_name: mediai-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: medical_ai
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Node.js Backend ────────────────────────────────────────
+  server:
+    build: ./server
+    container_name: mediai-server
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/medical_ai
+      JWT_SECRET: ${JWT_SECRET:-change_this_in_production_min32chars!!}
+      JWT_EXPIRES_IN: 7d
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      ML_SERVICE_URL: http://ml-service:5001
+      CLIENT_URL: http://localhost:3000
+    volumes:
+      - uploads-data:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # ── Python Flask ML Service ────────────────────────────────
+  ml-service:
+    build: ./ml-service
+    container_name: mediai-ml
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./ml-service/models:/app/models:ro   # mount .h5 files
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5001/health"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 30s   # TensorFlow takes time to initialise
+
+  # ── React Frontend ─────────────────────────────────────────
+  client:
+    build:
+      context: ./client
+      args:
+        REACT_APP_API_URL: http://localhost:5000/api
+    container_name: mediai-client
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+
+volumes:
+  mongo-data:
+  uploads-data:

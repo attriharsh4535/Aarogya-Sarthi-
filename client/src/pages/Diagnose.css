@@ -1,0 +1,13 @@
+.diagnose-page { padding: 32px 24px; max-width: 900px; margin: 0 auto; }
+
+/* Tab selector */
+.module-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.module-tab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 18px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: white; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  color: var(--muted); transition: all 0.2s; white-space: nowrap;
+}
+.module-tab:hover  { border-color: var(--accent); color: var(--accent); }
+.module-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+.module-tab .tab-emoji { font-size: 1rem; }

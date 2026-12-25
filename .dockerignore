@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+build
+.env
+.env.*
+*.h5
+__pycache__
+*.pyc
+venv
+.git
+.gitignore
+tests

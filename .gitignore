@@ -1,0 +1,33 @@
+# Folders to skip
+{client}/
+notebooks/
+tests/
+
+# Python venv
+ml-service/venv/
+ml-service/env/
+ml-service/.venv/
+**/__pycache__/
+*.pyc
+
+# ML models (large files)
+*.h5
+*.pkl
+
+# Node
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+client/build/
+dist/
